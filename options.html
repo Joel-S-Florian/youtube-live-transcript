@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube Live Transcript</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #14161a;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #2563eb;
+      --field: #f3f4f6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1013;
+        --card: #171a1f;
+        --text: #eceef2;
+        --muted: #8b93a1;
+        --line: #262b33;
+        --accent: #6ea0ff;
+        --field: #20242b;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    main { max-width: 680px; margin: 0 auto; padding: 40px 20px 64px; }
+
+    header h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+    header p { margin: 4px 0 0; color: var(--muted); }
+
+    .card {
+      margin-top: 20px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .card > h2 {
+      margin: 0;
+      padding: 16px 20px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--line);
+    }
+    .card > h2 + .row { border-top: 0; }
+    .row .txt { min-width: 0; }
+    .row .txt b { display: block; font-weight: 500; }
+    .row .txt small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .ctl { display: flex; align-items: center; gap: 10px; flex: none; }
+
+    select, button {
+      font: inherit;
+      color: inherit;
+      background: var(--field);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 7px 12px;
+    }
+    select { max-width: 220px; cursor: pointer; }
+    button { cursor: pointer; font-weight: 500; }
+    button:hover { border-color: var(--accent); }
+    :is(select, button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    input[type=range] { width: 170px; accent-color: var(--accent); }
+    output { min-width: 3.4em; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+    input[type=color] {
+      width: 36px; height: 36px; padding: 0;
+      border: 2px solid var(--line); border-radius: 50%;
+      background: none; cursor: pointer;
+      overflow: hidden;
+    }
+    input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type=color]::-webkit-color-swatch { border: 0; border-radius: 50%; }
+
+    /* checkbox drawn as a switch */
+    input[type=checkbox] {
+      appearance: none;
+      flex: none;
+      position: relative;
+      width: 42px; height: 24px;
+      margin: 0;
+      border-radius: 999px;
+      background: var(--line);
+      cursor: pointer;
+      transition: background .15s;
+    }
+    input[type=checkbox]::after {
+      content: "";
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+      transition: transform .15s;
+    }
+    input[type=checkbox]:checked { background: var(--accent); }
+    input[type=checkbox]:checked::after { transform: translateX(18px); }
+
+    /* live preview */
+    .preview {
+      margin-top: 20px;
+      padding: 8px 0;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .08);
+    }
+    @media (min-height: 800px) {
+      .preview { position: sticky; top: 12px; z-index: 1; }
+    }
+    .preview > h2 {
+      margin: 0;
+      padding: 8px 20px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .cue {
+      display: flex;
+      gap: 12px;
+      padding: 6px 20px;
+      border-left: 3px solid transparent;
+      line-height: 1.4;
+    }
+    .cue time { flex: none; min-width: 3.2em; font-size: .9em; color: var(--muted); }
+    .cue.on {
+      border-left-color: var(--hl, #ff9900);
+      background: color-mix(in srgb, var(--hl, #ff9900) 18%, transparent);
+      font-weight: 500;
+    }
+    .cue .l2 { margin-top: 2px; font-size: .9em; font-weight: 400; color: var(--muted); }
+    .preview.no-times time { display: none; }
+    .preview.no-l2 .l2 { display: none; }
+
+    footer { margin-top: 24px; color: var(--muted); font-size: 13px; text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>YouTube Live Transcript</h1>
+      <p>Los cambios se guardan solos y se aplican en vivo en las pestañas de YouTube abiertas.</p>
+    </header>
+
+    <section class="preview" id="preview" aria-label="Vista previa">
+      <h2>Vista previa</h2>
+      <div class="cue">
+        <time>0:08</time>
+        <div><div class="l1"></div><div class="l2"></div></div>
+      </div>
+      <div class="cue on">
+        <time>0:12</time>
+        <div><div class="l1"></div><div class="l2"></div></div>
+      </div>
+    </section>
+
+    <form>
+      <section class="card">
+        <h2>Idiomas</h2>
+        <label class="row">
+          <span class="txt"><b>Idioma principal</b><small>Lo que aparece en la primera línea de cada frase.</small></span>
+          <span class="ctl">
+            <select name="primary">
+              <option value="original">Original del video</option>
+              <option value="translated">Traducción</option>
+            </select>
+          </span>
+        </label>
+        <label class="row">
+          <span class="txt"><b>Mostrar el otro idioma debajo</b><small>Útil para comparar o para aprender.</small></span>
+          <span class="ctl"><input type="checkbox" name="showSecondary"></span>
+        </label>
+        <label class="row">
+          <span class="txt"><b>Traducir a</b><small>Usa la traducción automática de YouTube.</small></span>
+          <span class="ctl">
+            <select name="targetLang">
+              <option value="es">Español</option>
+              <option value="en">Inglés</option>
+              <option value="pt">Portugués</option>
+              <option value="fr">Francés</option>
+              <option value="de">Alemán</option>
+              <option value="it">Italiano</option>
+              <option value="ja">Japonés</option>
+              <option value="ko">Coreano</option>
+              <option value="ru">Ruso</option>
+            </select>
+          </span>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Apariencia</h2>
+        <label class="row">
+          <span class="txt"><b>Tamaño de letra</b></span>
+          <span class="ctl">
+            <input type="range" name="fontSize" min="12" max="32" step="1" data-unit=" px"><output></output>
+          </span>
+        </label>
+        <label class="row">
+          <span class="txt"><b>Color del resaltado</b><small>La frase que está sonando.</small></span>
+          <span class="ctl"><input type="color" name="highlight"></span>
+        </label>
+        <label class="row">
+          <span class="txt"><b>Mostrar los tiempos</b><small>Marcas como 0:42 junto a cada frase.</small></span>
+          <span class="ctl"><input type="checkbox" name="showTimes"></span>
+        </label>
+        <label class="row">
+          <span class="txt"><b>Seguir la frase actual</b><small>El panel se desplaza solo mientras avanza el video.</small></span>
+          <span class="ctl"><input type="checkbox" name="autoScroll"></span>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Doblaje con voz</h2>
+        <label class="row">
+          <span class="txt">
+            <b>Leer la línea principal en voz alta</b>
+            <small>Para doblar al español, pon el idioma principal en Traducción.</small>
+          </span>
+          <span class="ctl"><input type="checkbox" name="dub"></span>
+        </label>
+        <label class="row">
+          <span class="txt"><b>Silenciar el audio original</b><small>Solo mientras el doblaje está activo.</small></span>
+          <span class="ctl"><input type="checkbox" name="dubMuteOriginal"></span>
+        </label>
+        <label class="row">
+          <span class="txt"><b>Voz</b><small>Se usan las voces instaladas en tu sistema.</small></span>
+          <span class="ctl">
+            <select name="dubVoice"></select>
+            <button type="button" name="test">Probar</button>
+          </span>
+        </label>
+        <label class="row">
+          <span class="txt">
+            <b>Velocidad extra</b>
+            <small>Se suma al ajuste automático que hace caber cada frase en su tiempo.</small>
+          </span>
+          <span class="ctl">
+            <input type="range" name="dubRate" min="0.5" max="2" step="0.1" data-unit="x"><output></output>
+          </span>
+        </label>
+      </section>
+    </form>
+
+    <footer>El doblaje es aproximado: si una frase no cabe en su tiempo, se corta cuando empieza la siguiente.</footer>
+  </main>
+
+  <script src="defaults.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

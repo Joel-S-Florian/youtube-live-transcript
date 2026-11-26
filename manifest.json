@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Live Transcript",
+  "version": "1.1",
+  "description": "Muestra la transcripción junto al video de YouTube, la traduce y resalta la línea que está sonando.",
+  "permissions": ["storage"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Configuración de YouTube Live Transcript" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["defaults.js", "content.js"],
+      "css": ["content.css"]
+    }
+  ]
+}
